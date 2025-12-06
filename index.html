@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Happy Birthday, Nanna 🎉</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --card-bg: rgba(15, 23, 42, 0.97);
+      --border-soft: rgba(148, 163, 184, 0.6);
+      --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.9);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #fde68a 0, transparent 50%), #020617;
+      color: #f9fafb;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .background-blur {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 0% 0%, #f97316 0, transparent 55%),
+        radial-gradient(circle at 100% 0, #ec4899 0, transparent 55%),
+        radial-gradient(circle at 50% 100%, #6366f1 0, transparent 55%);
+      opacity: 0.8;
+      filter: blur(40px);
+    }
+
+    .page {
+      width: 100%;
+      max-width: 1000px;
+      padding: 32px 18px 64px;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 1.2s ease, transform 1.2s ease;
+    }
+
+    .page.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (min-width: 768px) {
+      .page {
+        padding: 40px 12px 80px;
+      }
+    }
+
+    .glass-card {
+      background: radial-gradient(circle at top, rgba(255, 255, 255, 0.12), rgba(15, 23, 42, 0.98));
+      backdrop-filter: blur(24px);
+      border-radius: 32px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      padding: 26px 20px 28px;
+    }
+
+    @media (min-width: 768px) {
+      .glass-card {
+        padding: 32px 30px 36px;
+      }
+    }
+
+    /* Intro overlay + curtains */
+
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #020617 0, #020617 60%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      z-index: 50;
+      overflow: hidden;
+    }
+
+    .intro-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .intro-title {
+      font-size: clamp(1.9rem, 2.4vw + 1.2rem, 2.4rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 8px;
+    }
+
+    .intro-title span {
+      background: linear-gradient(120deg, #f97316, #ec4899, #6366f1);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .intro-subtitle {
+      font-size: 0.98rem;
+      color: #e5e7eb;
+      margin-bottom: 18px;
+    }
+
+    .intro-button {
+      border: none;
+      cursor: pointer;
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #0f172a;
+      background: radial-gradient(circle at top left, #facc15, #f97316);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.8);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    .intro-button:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 22px 44px rgba(0, 0, 0, 0.9);
+      filter: brightness(1.05);
+    }
+
+    .intro-note {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: #cbd5f5;
+      opacity: 0.8;
+    }
+
+    .curtain {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 55%;
+      background: radial-gradient(circle at top, #0f172a 0, #020617 55%);
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.9);
+      z-index: 1;
+      transition: transform 1.6s ease-in-out;
+    }
+
+    .curtain::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle at 0 0, rgba(248, 250, 252, 0.06), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(248, 250, 252, 0.04), transparent 55%);
+      opacity: 0.5;
+    }
+
+    .curtain-left {
+      left: 0;
+      transform: translateX(0);
+    }
+
+    .curtain-right {
+      right: 0;
+      transform: translateX(0);
+    }
+
+    #intro-overlay.open .curtain-left {
+      transform: translateX(-100%);
+    }
+
+    #intro-overlay.open .curtain-right {
+      transform: translateX(100%);
+    }
+
+    #intro-overlay.fade-out {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.9s ease;
+    }
+
+    .stage-hidden {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .stage-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* HERO */
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    @media (min-width: 900px) {
+      .hero {
+        grid-template-columns: 1.15fr 0.9fr;
+      }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(248, 250, 252, 0.18);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #e5e7eb;
+      margin-bottom: 10px;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.35);
+    }
+
+    .hero-title {
+      font-size: clamp(2.3rem, 3.1vw + 1.2rem, 3.3rem);
+      line-height: 1.05;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      margin-bottom: 10px;
+    }
+
+    .hero-title span.highlight {
+      background: linear-gradient(120deg, #f97316, #ec4899, #6366f1);
+      -webkit-background-clip: text;
+      color: transparent;
+      text-shadow: 0 6px 32px rgba(15, 23, 42, 0.9);
+    }
+
+    .hero-subtitle {
+      font-size: 0.98rem;
+      line-height: 1.6;
+      color: #e5e7eb;
+      max-width: 32rem;
+      margin-bottom: 16px;
+    }
+
+    .typewriter {
+      display: inline-block;
+      border-right: 2px solid rgba(248, 250, 252, 0.8);
+      white-space: nowrap;
+      overflow: hidden;
+      animation: typing 4.5s steps(40, end), blink 0.9s step-end infinite;
+    }
+
+    @keyframes typing {
+      from { width: 0; }
+      to   { width: 100%; }
+    }
+
+    @keyframes blink {
+      50% { border-color: transparent; }
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .meta-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      font-size: 11px;
+      color: #e5e7eb;
+      background: radial-gradient(circle at top, rgba(148, 163, 184, 0.35), rgba(15, 23, 42, 0.96));
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .btn-primary {
+      border: none;
+      cursor: pointer;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #0f172a;
+      background: radial-gradient(circle at top left, #facc15, #f97316);
+      box-shadow: 0 15px 35px rgba(15, 23, 42, 0.65);
+      transition: transform 0.13s ease, box-shadow 0.13s ease, filter 0.13s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px) scale(1.02);
+      box-shadow: 0 22px 40px rgba(15, 23, 42, 0.85);
+      filter: brightness(1.03);
+    }
+
+    .note {
+      font-size: 0.78rem;
+      color: #cbd5f5;
+      margin-top: 6px;
+      opacity: 0.9;
+    }
+
+    .hero-photo-wrap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+
+    .hero-photo-card {
+      width: min(320px, 100%);
+      aspect-ratio: 3 / 4;
+      border-radius: 28px;
+      background: #020617;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.8);
+      animation: float 5s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%   { transform: translateY(0px); }
+      50%  { transform: translateY(-10px); }
+      100% { transform: translateY(0px); }
+    }
+
+    .hero-photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-tag {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.9);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      color: #e5e7eb;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .photo-tag-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f97316;
+    }
+
+    .floating-pill {
+      position: absolute;
+      top: -10px;
+      right: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      color: #f9fafb;
+      font-size: 0.78rem;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.8);
+    }
+
+    /* MENU */
+
+    .menu-section {
+      margin-top: 30px;
+    }
+
+    .menu-title {
+      font-size: 0.9rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #9ca3af;
+      margin-bottom: 10px;
+    }
+
+    .menu-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    @media (min-width: 780px) {
+      .menu-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .menu-card {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 14px 14px 16px;
+      border-radius: 20px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.98));
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 16px 32px rgba(15, 23, 42, 0.8);
+      transform: translateY(0);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 22px 40px rgba(15, 23, 42, 0.9);
+      border-color: #f97316;
+    }
+
+    .menu-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .menu-text {
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    .menu-emoji {
+      font-size: 1.4rem;
+    }
+
+    .footer {
+      margin-top: 26px;
+      font-size: 0.78rem;
+      color: #9ca3af;
+      text-align: center;
+    }
+
+    .footer span {
+      color: #f97316;
+    }
+
+    /* Confetti canvas */
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    /* Music control */
+
+    .music-control {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.94);
+      border-radius: 999px;
+      padding: 6px 10px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.9);
+      font-size: 0.8rem;
+    }
+
+    .music-btn {
+      border: none;
+      cursor: pointer;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top left, #facc15, #f97316);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.8);
+      font-size: 1rem;
+      color: #0f172a;
+      padding: 0;
+    }
+
+    .music-label {
+      color: #e5e7eb;
+      font-size: 0.78rem;
+    }
+
+    /* Hearts */
+
+    .floating-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 35;
+    }
+
+    .floating-heart-up {
+      animation: heart-rise 1.4s ease-out forwards;
+    }
+
+    .floating-heart-down {
+      animation: heart-fall 2.1s linear forwards;
+    }
+
+    @keyframes heart-rise {
+      0%   { transform: translateY(0) scale(0.8); opacity: 1; }
+      50%  { transform: translateY(-40px) scale(1); opacity: 1; }
+      100% { transform: translateY(-80px) scale(0.6); opacity: 0; }
+    }
+
+    @keyframes heart-fall {
+      0%   { transform: translateY(0) scale(0.9); opacity: 1; }
+      60%  { transform: translateY(70px) scale(1); opacity: 0.95; }
+      100% { transform: translateY(110px) scale(1); opacity: 0; }
+    }
+
+    /* Sparkles */
+
+    .sparkle {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fef9c3 0, #f97316 35%, transparent 70%);
+      pointer-events: none;
+      opacity: 0.8;
+      animation: sparkle-fade 1.7s ease-out forwards;
+      z-index: 25;
+    }
+
+    @keyframes sparkle-fade {
+      0%   { transform: translateY(0); opacity: 1; }
+      100% { transform: translateY(26px); opacity: 0; }
+    }
+
+    /* Balloons */
+
+    .balloon {
+      position: fixed;
+      bottom: -80px;
+      font-size: 28px;
+      animation: balloon-float 18s linear infinite;
+      opacity: 0.8;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .balloon-1 { left: 10%; animation-duration: 20s; animation-delay: 0s; }
+    .balloon-2 { left: 30%; animation-duration: 22s; animation-delay: 4s; }
+    .balloon-3 { left: 55%; animation-duration: 19s; animation-delay: 2s; }
+    .balloon-4 { left: 80%; animation-duration: 23s; animation-delay: 6s; }
+
+    @keyframes balloon-float {
+      0%   { transform: translateY(0) translateX(0); opacity: 0; }
+      10%  { opacity: 0.9; }
+      50%  { transform: translateY(-60vh) translateX(-10px); }
+      100% { transform: translateY(-100vh) translateX(15px); opacity: 0; }
+    }
+
+    /* OVERLAYS (letter / memories / future / timeline) */
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: radial-gradient(circle at top, rgba(2, 6, 23, 0.98) 0, rgba(2, 6, 23, 0.98) 60%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .overlay-card {
+      max-width: 780px;
+      width: 100%;
+      background: radial-gradient(circle at top, rgba(255, 255, 255, 0.12), rgba(15, 23, 42, 0.98));
+      border-radius: 28px;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 26px 60px rgba(15, 23, 42, 0.95);
+      padding: 22px 20px 24px;
+      transform: scale(0.95) translateY(18px);
+      opacity: 0;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      max-height: calc(100vh - 48px);
+      overflow: auto;
+    }
+
+    .overlay.visible .overlay-card {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    @media (min-width: 768px) {
+      .overlay-card {
+        padding: 26px 26px 30px;
+      }
+    }
+
+    .overlay-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .overlay-pill {
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #9ca3af;
+    }
+
+    .back-btn {
+      font-size: 0.8rem;
+      color: #e5e7eb;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: rgba(15, 23, 42, 0.9);
+      cursor: pointer;
+    }
+
+    .overlay-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .overlay-title span {
+      background: linear-gradient(120deg, #f97316, #ec4899, #6366f1);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .overlay-subtitle {
+      font-size: 0.9rem;
+      color: #cbd5f5;
+      margin-bottom: 14px;
+    }
+
+    .overlay-body p {
+      font-size: 0.95rem;
+      line-height: 1.8;
+      color: #e5e7eb;
+      margin-bottom: 10px;
+    }
+
+    .overlay-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .overlay-highlight {
+      border-left: 3px solid #f97316;
+      padding-left: 10px;
+      margin: 8px 0;
+      color: #fef9c3;
+      font-size: 0.92rem;
+    }
+
+    .overlay-list {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      font-size: 0.94rem;
+    }
+
+    .overlay-list-item {
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      padding: 10px 12px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .overlay-bullet {
+      font-size: 1.1rem;
+    }
+
+    .overlay-list-item span {
+      color: #facc15;
+      font-weight: 600;
+    }
+
+    /* Timeline inside overlay */
+
+    .timeline {
+      position: relative;
+      margin-top: 6px;
+      padding-left: 16px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 10px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, #f97316, #ec4899, #6366f1);
+      opacity: 0.8;
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 18px;
+      padding-left: 18px;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -1px;
+      top: 6px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #f97316;
+      border: 2px solid #020617;
+      box-shadow: 0 0 0 4px rgba(248, 250, 252, 0.12);
+    }
+
+    .timeline-card {
+      background: rgba(15, 23, 42, 0.98);
+      border-radius: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      padding: 10px 10px 11px;
+      display: grid;
+      grid-template-columns: 1.1fr 1.3fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    @media (max-width: 650px) {
+      .timeline-card {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .timeline-image-wrap {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      min-height: 110px;
+      background: radial-gradient(circle at top left, rgba(249, 115, 22, 0.45), rgba(15, 23, 42, 1));
+    }
+
+    .timeline-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .time-label {
+      font-size: 0.75rem;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 2px;
+    }
+
+    .time-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .time-note {
+      font-size: 0.83rem;
+      color: #e5e7eb;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="background-blur"></div>
+
+  <!-- balloons -->
+  <div class="balloon balloon-1">🎈</div>
+  <div class="balloon balloon-2">🎈</div>
+  <div class="balloon balloon-3">🎈</div>
+  <div class="balloon balloon-4">🎈</div>
+
+  <!-- intro overlay with curtains -->
+  <div id="intro-overlay">
+    <div class="curtain curtain-left"></div>
+    <div class="curtain curtain-right"></div>
+
+    <div class="intro-content">
+      <div class="intro-title">
+        Hi Nanna, <span>someone special</span> made this for you 💌
+      </div>
+      <div class="intro-subtitle">
+        There’s a little birthday surprise world waiting inside.<br />
+        Tap the button when you’re ready…
+      </div>
+      <button class="intro-button" id="open-gift-btn">
+        🎁 Click to open your gift
+      </button>
+      <div class="intro-note">
+        (From your bestie, Kannaya — with way too much love 💖)
+      </div>
+    </div>
+  </div>
+
+  <!-- background music -->
+  <audio id="bg-music" src="music.mp3" loop></audio>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Music control -->
+  <div class="music-control">
+    <button class="music-btn" id="music-toggle">♫</button>
+    <span class="music-label" id="music-label">Music: off</span>
+  </div>
+
+  <main class="page" id="main-page">
+    <div class="glass-card">
+      <!-- HERO -->
+      <section class="hero stage-hidden" data-stage="1">
+        <div>
+          <div class="badge">
+            <span class="badge-dot"></span>
+            Birthday Edition • For Nanna
+          </div>
+
+          <h1 class="hero-title">
+            Happy Birthday, <span class="highlight">Nanna</span> 🎉
+          </h1>
+
+          <p class="hero-subtitle">
+            <span class="typewriter">
+              from your Bestie, Kannaya 💌
+            </span>
+          </p>
+
+          <p class="hero-subtitle">
+            This isn’t just a random link. It’s a little universe on the internet made only for you –
+            for our memories, our chaos, and the fact that you’re stuck with me forever.
+          </p>
+
+          <div class="hero-meta">
+            <div class="meta-pill">My Heart 💌</div>
+            <div class="meta-pill">My love ✨</div>
+	    <div class="meta-pill">My Everything 🫶</div>
+          </div>
+
+          <div class="cta-row">
+            <button class="btn-primary" id="confetti-button">
+              🎊 Press for Birthday Showers
+            </button>
+          </div>
+          <p class="note">
+            Start below & open each part of your gift, one by one. No skipping, okay? 😌
+          </p>
+        </div>
+
+        <!-- HERO PHOTO -->
+        <div class="hero-photo-wrap">
+          <div class="hero-photo-card">
+            <img src="hero.jpg" alt="Kannaya and Nanna" />
+            <div class="photo-tag">
+              <span class="photo-tag-dot"></span>
+              Lovely Besties
+            </div>
+          </div>
+          <div class="floating-pill">
+            ⭐ Soulmates
+          </div>
+        </div>
+      </section>
+
+      <!-- MENU -->
+      <section class="menu-section stage-hidden" data-stage="2">
+        <div class="menu-title">Open your birthday surprise in parts</div>
+        <div class="menu-grid">
+          <div class="menu-card" data-overlay-target="letter">
+            <div class="menu-main">
+              <div class="menu-text">Your Birthday Letter</div>
+              <div class="menu-emoji">💌</div>
+            </div>
+          </div>
+
+          <div class="menu-card" data-overlay-target="memories">
+            <div class="menu-main">
+              <div class="menu-text">Our Secret Memories</div>
+              <div class="menu-emoji">🔐</div>
+            </div>
+          </div>
+
+          <div class="menu-card" data-overlay-target="future">
+            <div class="menu-main">
+              <div class="menu-text">Our Future Plans</div>
+              <div class="menu-emoji">🌟</div>
+            </div>
+          </div>
+
+          <div class="menu-card" data-overlay-target="timeline">
+            <div class="menu-main">
+              <div class="menu-text">Our Timeline</div>
+              <div class="menu-emoji">🕰️</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FOOTER -->
+      <footer class="footer stage-hidden" data-stage="3">
+        Made with <span>♥</span> by your, Kannaya • For my <strong>Cutiepie</strong> •
+        Love Uh Nanna 💌
+      </footer>
+    </div>
+  </main>
+
+  <!-- OVERLAY: LETTER -->
+  <section class="overlay" id="overlay-letter">
+    <div class="overlay-card">
+      <div class="overlay-top-row">
+        <div class="overlay-pill">Birthday Letter • For Nanna</div>
+        <button class="back-btn" data-close-overlay>← Back</button>
+      </div>
+      <div class="overlay-title">
+        Dear <span>Nanna</span> 💌
+      </div>
+      <div class="overlay-body">
+        <p>
+  Happy Birthday, Nanna. Today, more than ever, I’m missing you deeply.  
+  Every moment feels like I should be beside you — holding you close,  
+  laughing with you, living life the way it feels right: with you in it.
+</p>
+
+<p>
+  You made my life something beautiful, something worth waking up to.  
+  You gave me a reason to live, to love, and to smile again.  
+  You’re not just a part of my life — <strong>you are my whole life</strong>.
+</p>
+
+<p>
+  I can’t find perfect words to express everything I feel for you,  
+  but I know this with certainty:  
+  <strong>I love you more than my own life.</strong>  
+  I will cherish every moment with you, every second, every breath,  
+  for as long as I exist.
+</p>
+
+<p>
+  All I want is to see you smiling — today, tomorrow, and always.  
+  I promise to stand by you through every high and every low,  
+  through every storm and every sunrise.  
+  I will support you, protect you, and be there whenever you need  
+  a shoulder, a hand, or a heart to lean on.
+</p>
+
+<p class="overlay-highlight">
+  My heart, my life, my soul — everything I am belongs to you.
+</p>
+
+<p>
+  As I stand here today, I realize something simple yet powerful:  
+  everything good in me exists because of you,  
+  and only you.
+</p>
+
+<p style="margin-top: 12px;">
+  I love you, Nanna.  
+  Wishing you the warmest, happiest, most beautiful birthday.  
+  Forever yours,  
+  <strong>Kannaya 💖</strong>
+</p>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- OVERLAY: MEMORIES -->
+  <section class="overlay" id="overlay-memories">
+    <div class="overlay-card">
+      <div class="overlay-top-row">
+        <div class="overlay-pill">Secret Memories • Just us</div>
+        <button class="back-btn" data-close-overlay>← Back</button>
+      </div>
+      <div class="overlay-title">
+        Things we’ve done that <span>no one will ever know</span> 👀
+      </div>
+      <div class="overlay-subtitle">
+        The world will never see these, but we’ll always remember them.
+      </div>
+
+      <ul class="overlay-list">
+
+  <li class="overlay-list-item">
+    <div class="overlay-bullet">①</div>
+    <div>
+      Those moments when we <span>met secretly</span>, even if it was just for five minutes —  
+      where the whole world faded and it was only us, catching our breath in each other’s presence.
+    </div>
+  </li>
+
+  <li class="overlay-list-item">
+    <div class="overlay-bullet">②</div>
+    <div>
+      Feeding each other until we were full — not with food, but with  
+      <span>love that overflowed without either of us saying a word.</span>
+    </div>
+  </li>
+
+  <li class="overlay-list-item">
+    <div class="overlay-bullet">③</div>
+    <div>
+      All those <span>sleepless nights</span> we spent together — talking, laughing,  
+      and sharing a kind of love that only two hearts like ours could ever understand.
+    </div>
+  </li>
+
+  <li class="overlay-list-item">
+    <div class="overlay-bullet">④</div>
+    <div>
+      The countless plans we made for our <span>future together</span> —  
+      just you, me, and the little life we imagined with our beautiful daughter.
+    </div>
+  </li>
+
+  <li class="overlay-list-item">
+    <div class="overlay-bullet">⑤</div>
+    <div>
+      And my favourite:  
+      Let the world call us “besties” — they don’t need to know the truth.  
+      <span>Only we know that we are everything life could ever offer to each other.</span>
+    </div>
+  </li>
+
+</ul>
+
+
+    </div>
+  </section>
+
+  <!-- OVERLAY: FUTURE -->
+  <section class="overlay" id="overlay-future">
+    <div class="overlay-card">
+      <div class="overlay-top-row">
+        <div class="overlay-pill">Future Plans • With you</div>
+        <button class="back-btn" data-close-overlay>← Back</button>
+      </div>
+      <div class="overlay-title">
+        Things we still <span>have to do together</span> ✨
+      </div>
+      <div class="overlay-subtitle">
+        This is our unofficial checklist. We’re not leaving this lifetime without doing these.
+      </div>
+
+      <ul class="overlay-list">
+  <li class="overlay-list-item">
+    <div class="overlay-bullet">①</div>
+    <div>
+      Go on <span>countless vacations together</span> — just the two of us,
+      wandering new places, creating memories that feel like scenes from our own little movie.
+    </div>
+  </li>
+
+  <li class="overlay-list-item">
+    <div class="overlay-bullet">②</div>
+    <div>
+      Click <span>thousands of pictures</span> everywhere we go — not for social media,
+      but because every moment with you deserves to be remembered forever.
+    </div>
+  </li>
+
+  <li class="overlay-list-item">
+    <div class="overlay-bullet">③</div>
+    <div>
+      Laugh until our cheeks hurt, smile until it becomes our default expression,
+      and <span>enjoy every second together</span> without ever rushing the moment.
+    </div>
+  </li>
+
+  <li class="overlay-list-item">
+    <div class="overlay-bullet">④</div>
+    <div>
+      Have long conversations at 2am about everything and nothing, the kind of talks
+      only we understand — the ones that make our bond even stronger.
+    </div>
+  </li>
+
+  <li class="overlay-list-item">
+    <div class="overlay-bullet">⑤</div>
+    <div>
+      Look back someday at all the chaotic, cute, emotional, beautiful memories and say:
+      <span>“We really made every plan come true… together.”</span>
+    </div>
+  </li>
+</ul>
+
+    </div>
+  </section>
+
+  <!-- OVERLAY: TIMELINE -->
+  <section class="overlay" id="overlay-timeline">
+    <div class="overlay-card">
+      <div class="overlay-top-row">
+        <div class="overlay-pill">Timeline • Us</div>
+        <button class="back-btn" data-close-overlay>← Back</button>
+      </div>
+      <div class="overlay-title">
+        Our <span>bestie timeline</span> 🕰️
+      </div>
+      <div class="overlay-subtitle">
+        Just a few snapshots of how we went from “hi” to “you’re stuck with me forever”.
+      </div>
+
+      <div class="timeline">
+        <!-- ITEM 1 -->
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-card">
+            <div class="timeline-image-wrap">
+              <img src="timeline1.jpg" alt="Our First Picture" />
+            </div>
+            <div>
+              <div class="time-label">The beginning</div>
+              <div class="time-title">The day we actually became friends...</div>
+              <div class="time-note">
+                That first proper conversation — I had no idea my life was about to change so deeply.  
+I didn’t know that meeting you would become the turning point of my entire world.  
+It felt like I was reborn again… like life quietly whispered,  
+“Here comes the most beautiful thing that will ever happen to you.”  
+And that beautiful thing was you — walking into my life.
+
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ITEM 2 -->
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-card">
+            <div class="timeline-image-wrap">
+              <img src="timeline2.jpg" alt="Bond getting Closer" />
+            </div>
+            <div>
+              <div class="time-label">Growing Together</div>
+              <div class="time-title">Life started feeling empty without eachother...</div>
+              <div class="time-note">
+                The most beautiful journey of my life truly began when I felt our bond growing closer,  
+stronger, and deeper with every passing day.  
+We started finding reasons — or even the smallest excuses — just to meet each other,  
+even if it was for a short moment.  
+
+Somewhere along the way, a new feeling settled quietly in our hearts:  
+the feeling of becoming each other’s peace.  
+The place where the world finally makes sense.  
+
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ITEM 3 -->
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-card">
+            <div class="timeline-image-wrap">
+              <img src="timeline3.jpg" alt="Falling in Love with You" />
+            </div>
+            <div>
+              <div class="time-label">Our Moment</div>
+              <div class="time-title">When I found my world in you...</div>
+              <div class="time-note">
+                That moment changed my entire life — it was the moment I fell in love with you.  
+A kind of love that didn’t arrive loudly, but softly, the way sunlight fills a room.  
+It was the most blissful moment I’ve ever lived, something I never imagined life  
+would give me.
+
+From that moment on, I belonged to you.  
+My heart stopped being mine — it found you, chose you, and stayed with you.  
+
+And the only reason it still beats today is because you’re in my life.  
+You became my peace, my strength, my happiness… my everything.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ITEM 4 -->
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-card">
+            <div class="timeline-image-wrap">
+              <img src="timeline4.jpg" alt="Future memories" />
+            </div>
+            <div>
+              <div class="time-label">To be continued</div>
+              <div class="time-title">Future adventures loading...</div>
+              <div class="time-note">
+                I don’t even know how these three years have passed…  
+because now, my heart speaks only your name.  
+
+My gallery isn’t filled with pictures —  
+it’s filled with moments, memories, and pieces of us  
+that will stay in my heart and soul forever.
+
+Every moment we spend together pulls me closer to you,  
+ties me deeper to you,  
+and makes my love for you grow stronger every single second.
+
+And now, all I’m waiting for  
+is the beautiful future we’re going to build together —  
+the life that has both of us in it,  
+side by side, always.
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // ----- MUSIC -----
+    const audio = document.getElementById("bg-music");
+    audio.loop = true;
+
+    let isMusicPlaying = false;
+    const musicToggle = document.getElementById("music-toggle");
+    const musicLabel = document.getElementById("music-label");
+
+    function updateMusicUI() {
+      if (!musicToggle || !musicLabel) return;
+      musicLabel.textContent = isMusicPlaying ? "Music: on" : "Music: off";
+    }
+
+    async function startMusicIfPossible() {
+      try {
+        await audio.play();
+        isMusicPlaying = true;
+        updateMusicUI();
+      } catch (err) {
+        console.log("Auto music blocked:", err);
+      }
+    }
+
+    if (musicToggle) {
+      musicToggle.addEventListener("click", async () => {
+        try {
+          if (!isMusicPlaying) {
+            await audio.play();
+            isMusicPlaying = true;
+          } else {
+            audio.pause();
+            isMusicPlaying = false;
+          }
+          updateMusicUI();
+        } catch (err) {
+          console.log("Audio play blocked:", err);
+        }
+      });
+    }
+
+    // ----- CONFETTI (continuous, fewer, slower) -----
+    const canvas = document.getElementById("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+    let confettiPieces = [];
+    let animationFrameId;
+    let confettiStarted = false;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function createConfettiPiece() {
+      const colors = ["#f97316", "#e11d48", "#22c55e", "#3b82f6", "#facc15"];
+      return {
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        size: 5 + Math.random() * 4,
+        speedY: 0.6 + Math.random() * 1.2,
+        speedX: -0.4 + Math.random() * 0.8,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rotation: Math.random() * 360,
+        rotationSpeed: -1 + Math.random() * 2
+      };
+    }
+
+    function startConfetti() {
+      if (confettiStarted) return;
+      confettiStarted = true;
+
+      confettiPieces = [];
+      for (let i = 0; i < 80; i++) {
+        confettiPieces.push(createConfettiPiece());
+      }
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      animateConfetti();
+      startHeartRain();
+    }
+
+    function animateConfetti() {
+      animationFrameId = requestAnimationFrame(animateConfetti);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      confettiPieces.forEach((p) => {
+        p.x += p.speedX;
+        p.y += p.speedY;
+        p.rotation += p.rotationSpeed;
+
+        if (p.y > canvas.height + 20) {
+          p.y = -10;
+          p.x = Math.random() * canvas.width;
+        }
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        ctx.restore();
+      });
+    }
+
+    document.getElementById("confetti-button").addEventListener("click", startConfetti);
+
+    // ----- INTRO + STAGED REVEAL -----
+    const introOverlay = document.getElementById("intro-overlay");
+    const openGiftBtn = document.getElementById("open-gift-btn");
+    const mainPage = document.getElementById("main-page");
+    const stagedSections = Array.from(document.querySelectorAll("[data-stage]"))
+      .sort((a, b) => Number(a.dataset.stage) - Number(b.dataset.stage));
+
+    function showMainContent() {
+      mainPage.classList.add("show");
+      stagedSections.forEach((el, index) => {
+        setTimeout(() => {
+          el.classList.remove("stage-hidden");
+          el.classList.add("stage-visible");
+        }, 600 * (index + 1));
+      });
+    }
+
+    openGiftBtn.addEventListener("click", async () => {
+      introOverlay.classList.add("open");
+      await startMusicIfPossible();
+
+      setTimeout(() => {
+        introOverlay.classList.add("fade-out");
+        showMainContent();
+      }, 1700);
+
+      setTimeout(() => {
+        introOverlay.remove();
+      }, 2800);
+    });
+
+    // ----- HEARTS -----
+    document.addEventListener("click", (e) => {
+      const heart = document.createElement("span");
+      heart.className = "floating-heart floating-heart-up";
+      heart.textContent = "❤";
+      heart.style.left = e.clientX - 8 + "px";
+      heart.style.top = e.clientY - 8 + "px";
+      heart.style.fontSize = (16 + Math.random() * 6) + "px";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 1600);
+    });
+
+    let heartRainIntervalId = null;
+
+    function spawnRandomHeart() {
+      const heart = document.createElement("span");
+      heart.className = "floating-heart floating-heart-down";
+      heart.textContent = "❤";
+      heart.style.left = Math.random() * window.innerWidth + "px";
+      heart.style.top = (-40 - Math.random() * 40) + "px";
+      heart.style.fontSize = (18 + Math.random() * 6) + "px";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 2200);
+    }
+
+    function startHeartRain() {
+      if (heartRainIntervalId) return;
+      heartRainIntervalId = setInterval(spawnRandomHeart, 220);
+    }
+
+    // ----- SPARKLES -----
+    function spawnSparkle() {
+      const sparkle = document.createElement("div");
+      sparkle.className = "sparkle";
+      sparkle.style.left = Math.random() * window.innerWidth + "px";
+      sparkle.style.top = Math.random() * window.innerHeight * 0.7 + "px";
+      document.body.appendChild(sparkle);
+      setTimeout(() => sparkle.remove(), 1700);
+    }
+    setInterval(spawnSparkle, 900);
+
+    // ----- OVERLAYS OPEN/CLOSE -----
+    const overlayMap = {
+      letter: document.getElementById("overlay-letter"),
+      memories: document.getElementById("overlay-memories"),
+      future: document.getElementById("overlay-future"),
+      timeline: document.getElementById("overlay-timeline")
+    };
+
+    function openOverlay(name) {
+      const ov = overlayMap[name];
+      if (!ov) return;
+      ov.classList.add("visible");
+    }
+
+    function closeOverlay(el) {
+      el.classList.remove("visible");
+    }
+
+    document.querySelectorAll("[data-overlay-target]").forEach((card) => {
+      card.addEventListener("click", () => {
+        const target = card.getAttribute("data-overlay-target");
+        openOverlay(target);
+      });
+    });
+
+    document.querySelectorAll("[data-close-overlay]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const overlay = btn.closest(".overlay");
+        if (overlay) closeOverlay(overlay);
+      });
+    });
+  </script>
+</body>
+</html>
